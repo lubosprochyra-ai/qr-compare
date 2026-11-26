@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porovnanie QR kódov</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    text-align: center;
+}
+
+#reader {
+    width: 350px;
+    margin: auto;
+}
+
+#result {
+    margin-top: 20px;
+    padding: 15px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.ok {
+    background: #c8f7c5;
+    color: green;
+}
+
+.error {
+    background: #ffd6d6;
+    color: red;
+}
+</style>
+</head>
+<body>
+
+<h2>Porovnanie QR kódov</h2>
+
+<p>Naskenuj prvý QR kód</p>
+
+<div id="reader"></div>
+
+<div id="result"></div>
+
+<script>
+
+let firstQR = "";
+let secondQR = "";
+
+function onScanSuccess(decodedText) {
+
+    if (firstQR === "") {
+
+        firstQR = decodedText;
+
+        document.getElementById("result").innerHTML =
+            "Prvý QR načítaný.<br>Naskenuj druhý QR kód.";
+
+        return;
+    }
+
+    secondQR = decodedText;
+
+    let result = document.getElementById("result");
+
+    if (firstQR === secondQR) {
+
+        result.className = "ok";
+        result.innerHTML = "✅ OK - QR kódy sú zhodné";
+
+    } else {
+
+        result.className = "error";
+        result.innerHTML =
+            "❌ CHYBA - QR kódy sa nezhodujú!<br><br>" +
+            "QR1: " + firstQR + "<br>" +
+            "QR2: " + secondQR;
+
+        playBeep();
+    }
+
+    setTimeout(() => {
+        firstQR = "";
+        secondQR = "";
+        result.innerHTML += "<br><br>Pripravené na ďalšie porovnanie.";
+    }, 3000);
+}
+
+function playBeep() {
+
+    const audioContext =
+        new (window.AudioContext || window.webkitAudioContext)();
+
+    const oscillator = audioContext.createOscillator();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = 1000;
+
+    oscillator.connect(audioContext.destination);
+    oscillator.start();
+
+    setTimeout(() => {
+        oscillator.stop();
+    }, 500);
+}
+
+let html5QrCode = new Html5Qrcode("reader");
+
+html5QrCode.start(
+    { facingMode: "environment" },
+    {
+        fps: 10,
+        qrbox: 250
+    },
+    onScanSuccess
+);
+
+</script>
+
+</body>
+</html>
